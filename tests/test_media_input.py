@@ -84,6 +84,48 @@ class MediaInputTests(unittest.TestCase):
 
         self.assertFalse(factory_called)
 
+    def test_rejects_invalid_pixel_budget_before_reading_file(self):
+        reader_called = False
+
+        def reader(_path):
+            nonlocal reader_called
+            reader_called = True
+            return SimpleNamespace(mode="RGB", size=(1, 1), data=b"x")
+
+        with self.assertRaisesRegex(ValueError, "max_pixels must be a positive integer"):
+            decode_heif_image(
+                "sample.heic",
+                reader=reader,
+                image_factory=lambda *_args: object(),
+                converter=lambda image: image,
+                max_pixels=0,
+            )
+
+        self.assertFalse(reader_called)
+
+    def test_rejects_invalid_heif_dimensions_before_image_allocation(self):
+        for size in ((0, 10), (-1, 10), (10,), (10, 10.5), (True, 10)):
+            with self.subTest(size=size):
+                factory_called = False
+
+                def image_factory(*_args):
+                    nonlocal factory_called
+                    factory_called = True
+                    return object()
+
+                with self.assertRaisesRegex(ValueError, "Could not read image"):
+                    decode_heif_image(
+                        "invalid.heic",
+                        reader=lambda _path: SimpleNamespace(
+                            mode="RGB", size=size, data=b"x"
+                        ),
+                        image_factory=image_factory,
+                        converter=lambda image: image,
+                        max_pixels=100,
+                    )
+
+                self.assertFalse(factory_called)
+
     def test_accepts_heif_at_the_configured_pixel_limit(self):
         heif = SimpleNamespace(mode="RGB", size=(4000, 10000), data=b"boundary-image")
         decoded_image = object()
