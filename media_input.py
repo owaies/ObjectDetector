@@ -15,12 +15,14 @@ def decode_heif_image(
     max_pixels: int | None = None,
 ) -> Any:
     """Decode a HEIF image without allocating an oversized PIL image buffer."""
+    if max_pixels is not None and (
+        isinstance(max_pixels, bool) or not isinstance(max_pixels, int) or max_pixels <= 0
+    ):
+        raise ValueError("max_pixels must be a positive integer")
+
     try:
         heif = reader(path)
         if max_pixels is not None:
-            if isinstance(max_pixels, bool) or not isinstance(max_pixels, int) or max_pixels <= 0:
-                raise ValueError("max_pixels must be a positive integer")
-
             size = getattr(heif, "size", None)
             if not isinstance(size, (tuple, list)) or len(size) != 2:
                 raise ValueError("HEIF image dimensions are invalid")
