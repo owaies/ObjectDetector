@@ -141,10 +141,6 @@ class MediaInputTests(unittest.TestCase):
 
         self.assertIs(result, converted_image)
 
-
-if __name__ == "__main__":
-    unittest.main()
-
     def test_custom_pixel_budget_uses_configuration_neutral_error(self):
         heif = SimpleNamespace(mode="RGB", size=(11, 10), data=b"custom-limit-image")
 
@@ -158,7 +154,6 @@ if __name__ == "__main__":
             )
 
         self.assertNotIn("40-megapixel", str(context.exception))
-
 
 
 
