@@ -34,7 +34,7 @@ def decode_heif_image(
                 raise ValueError("HEIF image dimensions are invalid")
             if width * height > max_pixels:
                 raise ImageTooLargeError(
-                    "Image dimensions exceed the 40-megapixel processing limit."
+                    "Image dimensions exceed the configured pixel limit."
                 )
 
         image = image_factory(heif.mode, heif.size, heif.data, "raw")
