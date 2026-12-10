@@ -303,7 +303,7 @@ For VQA:
 ## ⚠️ Current implementation notes
 
 - The backend currently initializes `yolov8s-world.pt` directly, so the weight file needs to be present at runtime.
-- Uploaded files are limited to 16 MB, and decoded images/video frames are limited to 40 megapixels to reduce memory-exhaustion risk from oversized media.
+- Uploaded files are limited to 16 MB, and decoded images/video frames are limited to 40 megapixels to reduce memory-exhaustion risk from oversized media. The HEIF decoder also accepts an explicit pixel budget for callers that need a different limit; its validation error refers to the configured limit rather than assuming 40 megapixels.
 - **Bounding Box Detection** is the only selectable analysis mode. Instance Segmentation remains visible as a disabled coming-soon option because the current `/detect` backend does not implement a separate segmentation inference path.
 - Video detection summarizes detected class names after processing rather than returning per-frame counts.
 - Uploaded and generated files are scheduled for deletion after approximately 15 minutes.
