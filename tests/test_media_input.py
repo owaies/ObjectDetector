@@ -73,7 +73,7 @@ class MediaInputTests(unittest.TestCase):
             factory_called = True
             return object()
 
-        with self.assertRaisesRegex(ImageTooLargeError, "40-megapixel"):
+        with self.assertRaisesRegex(ImageTooLargeError, "configured pixel limit"):
             decode_heif_image(
                 "large.heic",
                 reader=lambda _path: heif,
@@ -144,3 +144,19 @@ class MediaInputTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_custom_pixel_budget_uses_configuration_neutral_error(self):
+        heif = SimpleNamespace(mode="RGB", size=(11, 10), data=b"custom-limit-image")
+
+        with self.assertRaisesRegex(ImageTooLargeError, "configured pixel limit") as context:
+            decode_heif_image(
+                "custom-limit.heic",
+                reader=lambda _path: heif,
+                image_factory=lambda *_args: self.fail("oversized image must not be allocated"),
+                converter=lambda image: image,
+                max_pixels=100,
+            )
+
+        self.assertNotIn("40-megapixel", str(context.exception))
+
+
