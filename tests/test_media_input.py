@@ -160,3 +160,7 @@ if __name__ == "__main__":
         self.assertNotIn("40-megapixel", str(context.exception))
 
 
+
+
+if __name__ == "__main__":
+    unittest.main()
