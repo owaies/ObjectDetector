@@ -62,6 +62,11 @@ class MediaOutputTests(unittest.TestCase):
             with self.assertRaisesRegex(OSError, "not created"):
                 ensure_nonempty_output(output_path)
 
+    def test_output_rejects_directory_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(OSError, "not a regular file"):
+                ensure_nonempty_output(directory)
+
 
 if __name__ == "__main__":
     unittest.main()
