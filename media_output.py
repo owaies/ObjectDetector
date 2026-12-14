@@ -9,6 +9,9 @@ def ensure_nonempty_output(path: str) -> None:
     except OSError as error:
         raise OSError("Processed output file was not created or cannot be read.") from error
 
+    if not Path(path).is_file():
+        raise OSError("Processed output path is not a regular file.")
+
     if output_size <= 0:
         raise OSError("Processed output file is empty.")
 
