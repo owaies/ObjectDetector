@@ -25,7 +25,9 @@ def write_image_output(path: str, image: object, writer: Callable[[str, object],
 
 
 def validate_video_output(path: str, frames_written: int) -> None:
-    """Reject videos with no decoded frames or no persisted output."""
+    """Reject invalid frame counts and videos with no persisted output."""
+    if isinstance(frames_written, bool) or not isinstance(frames_written, int):
+        raise ValueError("Frame count must be an integer.")
     if frames_written <= 0:
         raise ValueError("No readable video frames were found.")
 

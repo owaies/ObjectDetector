@@ -70,3 +70,12 @@ class MediaOutputTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_video_output_rejects_non_integer_frame_counts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output_path = str(Path(directory) / "annotated.mp4")
+            for frame_count in (True, False, 1.5, "1"):
+                with self.subTest(frame_count=frame_count):
+                    with self.assertRaisesRegex(ValueError, "Frame count must be an integer"):
+                        validate_video_output(output_path, frame_count)
